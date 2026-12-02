@@ -316,7 +316,7 @@ describe('renderProject', () => {
   // void-machine 7 keeps project declarations under .void/ that a fresh clone
   // needs (.claude/settings.json names .void/hooks). The generated .gitignore is
   // the source one, so a blanket `.void/` rule would hide them in every project.
-  it('ignores only the void-machine observed state in the generated .gitignore', async () => {
+  it('ignores only void-machine observed and derived state in the generated .gitignore', async () => {
     const { sourceRoot, targetRoot } = await createBaseline();
     await writeFile(
       join(sourceRoot, '.gitignore'),
@@ -349,9 +349,14 @@ describe('renderProject', () => {
       '.void/hooks/_void-hook.mjs',
       '.void/install-manifest.json',
     ];
-    const observedState = ['.void/machine/state.json', '.void/local/cache', '.void/runs/run.json'];
+    const untrackedState = [
+      '.void/machine/state.json',
+      '.void/installed/PHILOSOPHY.md',
+      '.void/local/cache',
+      '.void/runs/run.json',
+    ];
     expect(declarations.filter(isIgnored)).toEqual([]);
-    expect(observedState.filter((path) => !isIgnored(path))).toEqual([]);
+    expect(untrackedState.filter((path) => !isIgnored(path))).toEqual([]);
   });
 
   it('renders minimal public and Clerk repositories with only their selected capability graph', async () => {
