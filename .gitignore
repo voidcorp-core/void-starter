@@ -49,8 +49,13 @@ bun-debug.log*
 # Claude Code per-user state
 .claude/settings.local.json
 
-# void-harness local telemetry (observation only, never shipped)
-.void/
+# void-machine : .void/machine/ est l'état observé, .void/installed/ la doctrine dérivée
+# restaurée par install ; ni l'un ni l'autre n'est versionné. Les déclarations du projet
+# (.void/config.json, PROJECT-DOCTRINE.md, hooks, install-manifest.json) restent suivies.
+.void/machine/
+.void/installed/
+.void/local/
+.void/runs/
 
 # Void Starter local operation state
 .void-starter/apply-state.json

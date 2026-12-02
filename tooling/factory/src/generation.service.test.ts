@@ -1,3 +1,4 @@
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -310,6 +311,52 @@ describe('renderProject', () => {
     ]) {
       await expect(readFile(join(targetRoot, forbiddenPath), 'utf8')).rejects.toThrow();
     }
+  });
+
+  // void-machine 7 keeps project declarations under .void/ that a fresh clone
+  // needs (.claude/settings.json names .void/hooks). The generated .gitignore is
+  // the source one, so a blanket `.void/` rule would hide them in every project.
+  it('ignores only void-machine observed and derived state in the generated .gitignore', async () => {
+    const { sourceRoot, targetRoot } = await createBaseline();
+    await writeFile(
+      join(sourceRoot, '.gitignore'),
+      await readFile(new URL('../../../.gitignore', import.meta.url), 'utf8'),
+      'utf8',
+    );
+
+    await renderTestProject({
+      manifest: parseBuildManifest(minimalManifest),
+      sourceRoot,
+      targetRoot,
+    });
+
+    execFileSync('git', ['init', '--quiet'], { cwd: targetRoot });
+    const isIgnored = (path: string): boolean => {
+      const outcome = spawnSync(
+        'git',
+        ['-c', 'core.excludesFile=/dev/null', 'check-ignore', '--quiet', '--no-index', path],
+        { cwd: targetRoot },
+      );
+      if (outcome.status !== 0 && outcome.status !== 1) {
+        throw new Error(`git check-ignore failed for ${path}: ${String(outcome.stderr)}`);
+      }
+      return outcome.status === 0;
+    };
+
+    const declarations = [
+      '.void/config.json',
+      '.void/PROJECT-DOCTRINE.md',
+      '.void/hooks/_void-hook.mjs',
+      '.void/install-manifest.json',
+    ];
+    const untrackedState = [
+      '.void/machine/state.json',
+      '.void/installed/PHILOSOPHY.md',
+      '.void/local/cache',
+      '.void/runs/run.json',
+    ];
+    expect(declarations.filter(isIgnored)).toEqual([]);
+    expect(untrackedState.filter((path) => !isIgnored(path))).toEqual([]);
   });
 
   it('renders minimal public and Clerk repositories with only their selected capability graph', async () => {
