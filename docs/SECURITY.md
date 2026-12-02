@@ -201,8 +201,10 @@ The `@pii` tag also signals to a future export-or-delete tool which columns to t
 
 - **Range-crossing minimatch override (2026-11-10).** `@oclif/core`, `@swc/cli`,
   `@vercel/queue` and `filelist` hold `minimatch` ^5 to ^10, and the 9 and 10 ranges are
-  vulnerable. `minimatch` 11.0.5 is pinned because every owner calls only `minimatch()` or
-  `minimatch.match()`, which 11 keeps. Remove it once its owners require 11. See ADR 73. The
+  vulnerable. `minimatch` 11.0.8 is pinned because every owner calls only `minimatch()` or
+  `minimatch.match()`, which 11 keeps. The pin moved from 11.0.5 to 11.0.8 on 2026-12-02, the
+  first release that clears GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75.
+  Remove it once its owners require 11. See ADR 73. The
   companion `glob` 14 override was dropped with the Sentry 11 upgrade, whose bundler plugins
   require `glob` ^14 themselves.
 
