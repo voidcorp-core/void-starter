@@ -27,7 +27,7 @@ The starter ships secure-by-default substrates and documents which primitive add
 | A05     | Security Misconfiguration                  | `defaultSecurityHeaders()` from `@repo/core/security-headers` wired in `apps/web/next.config.ts`; no debug routes; no public source maps unless `_modules/observability-sentry` uploads them privately to Sentry                                                                                                                                                    |
 | A06     | Vulnerable and Outdated Components         | `bun audit` blocks CI on published advisories, and only on published ones: it detects, it does not upgrade; root overrides patch lagging transitive ranges (ADR 36); no automated update mechanism remains since ADR 72 retired Renovate, so upgrades are manual and unscheduled; `bunx knip` keeps the dependency surface minimal but says nothing about freshness |
 | A07     | Identification and Authentication Failures | Better-Auth session rotation on auth-state change; httpOnly Secure cookies; magic-link expiry (`verifications.expiresAt`); role-based admin (`admin` plugin in `auth.repository.ts`); `requireEmailVerification: true` (Better-Auth config)                                                                                                                         |
-| A08     | Software and Data Integrity Failures       | Conventional commits enforced by review; signed merges recommended at the GitHub branch-protection layer; pre-commit hooks (`lefthook.yml`); no `eval`, no dynamic `require`, no untrusted code paths in core                                                                                                                                                       |
+| A08     | Software and Data Integrity Failures       | Conventional commits enforced by review; signed merges recommended at the GitHub branch-protection layer; pre-commit hooks (`lefthook.yml`); no `eval`, no dynamic `require`, no untrusted code paths in core; a three-day release-age cooldown in `bunfig.toml` keeps freshly published, possibly hijacked releases out of every resolution (section 10)           |
 | A09     | Security Logging and Monitoring Failures   | `pino` structured logger (ADR 22, `packages/core/src/logger.ts`); captured by Vercel function logs and Sentry when enabled (`_modules/observability-sentry`)                                                                                                                                                                                                        |
 | A10     | Server-Side Request Forgery (SSRF)         | No user-controlled outbound URLs in core; modules that perform outbound calls (`_modules/payment-stripe`, `_modules/email-resend`) use vendor SDKs with allow-listed endpoints; rate-limited via `@repo/core/rate-limit` once a path goes live                                                                                                                      |
 
@@ -183,6 +183,33 @@ The `@pii` tag also signals to a future export-or-delete tool which columns to t
 ---
 
 ## 10. Dependency security
+
+- **Three-day release-age cooldown.** `bunfig.toml` sets `[install] minimumReleaseAge = 259200`,
+  three days in seconds, the only unit Bun 1.3.14 reads (`"3d"` fails to load the config). Bun
+  then refuses to resolve any version, direct or transitive, published less than three days ago:
+  a range falls back to the newest version old enough, and an exact pin or override fails to
+  resolve. The gate covers `bun install`, `bun add` and `bun update` run from this repository,
+  so every ordinary upgrade, whoever or whatever opens it. The window is the control: the
+  hijacked npm releases of 2025 (compromised popular packages, the Shai-Hulud worm) were mostly
+  reported and pulled within hours to days, before a three-day-old version could be resolved.
+  See [the Bun documentation](https://bun.com/docs/pm/cli/install#minimum-release-age).
+- **The cooldown acts at resolution, not at install.** `bun install --frozen-lockfile`, used by
+  every CI job, installs `bun.lock` as is. `bun update`, on the other hand, re-resolves: it
+  downgrades a lockfile entry younger than three days to the newest older version.
+- **Security-fix exemption.** A release that fixes a published advisory may be adopted before
+  it is three days old, and only that. To adopt it:
+  1. Add the package name to `[install] minimumReleaseAgeExcludes` in `bunfig.toml`, one
+     package per entry, with a comment giving the GHSA identifier and the date the fixed
+     version turns three days old.
+  2. Apply the fix by the rules below (owner first, then a temporary override) and run the full
+     pipeline, `bun audit` included.
+  3. Remove the entry once that date has passed, at the latest in the next dependency update.
+     Not before: a `bun update` inside the window would downgrade the package back to the
+     vulnerable release, and `bun audit` would turn CI red again.
+
+  Bun 1.3.14 only exempts a bare name, so the entry admits every version of that package,
+  including one published during the exemption. Keep the exemption short and limited to the
+  fixed package. An ordinary bump, patch or not, never gets an exemption.
 
 - **Audit is a required gate.** `bun run audit` checks production and development dependencies and exits non-zero when the registry reports any advisory. The independent `dependency-audit` job runs it after a frozen install; `quality` requires its success alongside code checks and secret scanning.
 - **Fix owners before leaves.** Update the direct dependency that owns a vulnerable transitive package whenever its latest release contains the fix.
