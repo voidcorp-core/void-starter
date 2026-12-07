@@ -26,9 +26,9 @@
   },
   "devDependencies": {
     "@repo/config": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^4.1.12",
-    "next": "^16.4.5",
+    "next": "^16.5.0",
     "typescript": "^7.0.2",
     "vitest": "^4.1.12"
   }
