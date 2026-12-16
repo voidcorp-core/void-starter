@@ -52,25 +52,25 @@ edit inside them; write project guidance below the
 
 Put only what an agent cannot work out by reading the code:
 
-| Keep in `AGENTS.md` | Example |
-| --- | --- |
-| Exact commands, including one test and one file | `bun run test`, `pnpm test -t "name"` |
-| What "done" means, and how to verify it | "`pnpm verify` is green; UI checked at 390 px and desktop" |
-| Places where the code misleads, with the cost that taught it | "`import.meta.env.X` is replaced at build time; a key leaked on 2026-08-21" |
-| Decisions that are not visible in the code | "Registry pinned by a constant, not an env var, because..." |
-| Where the authority documents are, and their order | "Read `docs/VISION.md` before any product decision" |
-| A transition note when the code lags the docs | "The docs describe the new product; the code still serves the old one until the plan lands" |
+| Keep in `AGENTS.md`                                          | Example                                                                                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Exact commands, including one test and one file              | `bun run test`, `pnpm test -t "name"`                                                       |
+| What "done" means, and how to verify it                      | "`pnpm verify` is green; UI checked at 390 px and desktop"                                  |
+| Places where the code misleads, with the cost that taught it | "`import.meta.env.X` is replaced at build time; a key leaked on 2026-08-21"                 |
+| Decisions that are not visible in the code                   | "Registry pinned by a constant, not an env var, because..."                                 |
+| Where the authority documents are, and their order           | "Read `docs/VISION.md` before any product decision"                                         |
+| A transition note when the code lags the docs                | "The docs describe the new product; the code still serves the old one until the plan lands" |
 
 Move everything else out:
 
-| Content | Where it goes |
-| --- | --- |
-| Architecture and file layout the agent can read | Nowhere, or `docs/ARCHITECTURE.md` for what the code does not show |
-| A rule that must always hold | A hook, a lint rule or CI. Instructions are guidance, not enforcement |
-| A repeated procedure | A skill |
-| A rule for one part of the tree | A nested `AGENTS.md` in that folder (Codex); `.claude/rules/*.md` with `paths:` (Claude Code) |
-| Style the formatter already enforces | The formatter config |
-| Project rules with their reason | `.void/PROJECT-DOCTRINE.md` |
+| Content                                         | Where it goes                                                                                 |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Architecture and file layout the agent can read | Nowhere, or `docs/ARCHITECTURE.md` for what the code does not show                            |
+| A rule that must always hold                    | A hook, a lint rule or CI. Instructions are guidance, not enforcement                         |
+| A repeated procedure                            | A skill                                                                                       |
+| A rule for one part of the tree                 | A nested `AGENTS.md` in that folder (Codex); `.claude/rules/*.md` with `paths:` (Claude Code) |
+| Style the formatter already enforces            | The formatter config                                                                          |
+| Project rules with their reason                 | `.void/PROJECT-DOCTRINE.md`                                                                   |
 
 **Add a rule only after the same mistake happened twice.** Both vendors give this
 advice. A rule nobody needed is context that every session pays for.
@@ -161,14 +161,14 @@ and ChatGPT.
 Instruction files tell an agent how to work. Foundation docs tell it what the
 product is. Without them, an agent fills the gap with generic assumptions.
 
-| Document | Holds | Lifecycle |
-| --- | --- | --- |
-| `docs/VISION.md` | What the product is, for whom, its non-goals, its principles, the decisions taken (dated, with reason) | Revised in place, with a dated revision log |
-| `docs/DISTRIBUTION.md` | How users arrive, the funnel, the channels, what is measured | Revised in place, with a dated revision log |
-| `docs/specs/<topic>.md` | What is built and why, the alternatives rejected, the exit criterion | Durable, revised in place |
-| `docs/plans/YYYY-MM-<topic>.md` | How and in what order | Dated, never rewritten: a new plan replaces it |
-| `docs/audits/YYYY-MM-<topic>.md` | Facts observed at a date | Dated, never rewritten |
-| `.agents/product-marketing.md` | Brief derived from the foundation, read first by marketing skills | Updated in the same commit as any positioning change, with a changelog line |
+| Document                         | Holds                                                                                                  | Lifecycle                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `docs/VISION.md`                 | What the product is, for whom, its non-goals, its principles, the decisions taken (dated, with reason) | Revised in place, with a dated revision log                                 |
+| `docs/DISTRIBUTION.md`           | How users arrive, the funnel, the channels, what is measured                                           | Revised in place, with a dated revision log                                 |
+| `docs/specs/<topic>.md`          | What is built and why, the alternatives rejected, the exit criterion                                   | Durable, revised in place                                                   |
+| `docs/plans/YYYY-MM-<topic>.md`  | How and in what order                                                                                  | Dated, never rewritten: a new plan replaces it                              |
+| `docs/audits/YYYY-MM-<topic>.md` | Facts observed at a date                                                                               | Dated, never rewritten                                                      |
+| `.agents/product-marketing.md`   | Brief derived from the foundation, read first by marketing skills                                      | Updated in the same commit as any positioning change, with a changelog line |
 
 Rules:
 
