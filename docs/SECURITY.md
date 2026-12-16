@@ -228,12 +228,25 @@ The `@pii` tag also signals to a future export-or-delete tool which columns to t
 
 - **Range-crossing minimatch override (2026-11-10).** `@oclif/core`, `@swc/cli`,
   `@vercel/queue` and `filelist` hold `minimatch` ^5 to ^10, and the 9 and 10 ranges are
-  vulnerable. `minimatch` 11.0.8 is pinned because every owner calls only `minimatch()` or
+  vulnerable. `minimatch` 11.0.13 is pinned because every owner calls only `minimatch()` or
   `minimatch.match()`, which 11 keeps. The pin moved from 11.0.5 to 11.0.8 on 2026-12-02, the
-  first release that clears GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75.
+  first release that clears GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75,
+  then to 11.0.13 on 2026-12-16 to clear GHSA-3924-r96c-gp9w (11.0.6 to 11.0.9 affected).
   Remove it once its owners require 11. See ADR 73. The
   companion `glob` 14 override was dropped with the Sentry 11 upgrade, whose bundler plugins
   require `glob` ^14 themselves.
+
+- **Range-crossing semver override (2026-12-16).** Workflow 4.8.19, the last 4.x release,
+  still pins `semver` 7.7.4 exactly, and Babel 7 holds `semver` ^6.3.1. Both lines are hit by
+  GHSA-rfgr-cjwv-66j6. `semver` 7.8.6 is pinned for every consumer, the 6 line included,
+  because Babel only calls `satisfies`, `lt`, `gt`, `valid`, `parse` and `intersects`, which
+  7 keeps with the same signatures. Remove the pin once Workflow 5 is adopted (it requires
+  7.8.6 itself) and Babel no longer resolves the 6 line. See
+  [the advisory](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+
+- **DOMPurify override removed (2026-12-16).** PostHog now requires `dompurify` ^3.5.0, which
+  clears GHSA-hrxw-jjj6-2g2j and GHSA-qm7q-q8h9-jg8q. The owner was raised to `posthog-js`
+  ^1.458.9 in `_modules/analytics-posthog`, and the 3.4.17 pin was deleted instead of moved.
 
 ---
 
