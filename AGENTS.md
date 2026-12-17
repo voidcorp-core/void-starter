@@ -4,7 +4,7 @@
 
 ## Void Machine (managed by `void-machine init`)
 
-Codex doctrine active in this project:
+Shared doctrine active in this project:
 
 - `void` — universal craftsman skills (TDD, TypeScript strict, hexagonal, DDD, ...)
 - `harness-monorepo` — Turborepo monorepo conventions
@@ -14,18 +14,18 @@ Codex doctrine active in this project:
 
 ### Doctrine — read at the start of every session
 
-- `.void/installed/PHILOSOPHY.md`
-- `.void/PROJECT-DOCTRINE.md`
+@.void/PHILOSOPHY.md
+@.void/PROJECT-DOCTRINE.md
 
 `PHILOSOPHY.md` is the universal Void Machine doctrine (managed — overwritten on init). `PROJECT-DOCTRINE.md` holds project-specific rules: context, ADRs, in-flight decisions (yours; init never overwrites what you have written in it).
 
 To capture a new rule, just say it ("ajoute la règle…", "always X here", "never Y"). The `void-learn` workflow classifies project-specific vs universal, proposes the wording, waits for your confirmation, then writes. Never silent.
 
-Every skill is invoked by its name: `$void-implement`, `$void-tdd`. A skill that composes another names it the same way; the syntax is the runtime's, the name is the skill's.
+Every skill is invoked by its name. Codex uses `$void-implement`, `$void-tdd`. Claude Code uses `/void-implement`, `/void-tdd` for local installs; marketplace plugins use `/harness:void-implement`, `/harness:void-tdd`. A skill that composes another names it the same way; use the syntax of the active runtime and installation channel.
 
-### Program — when present
+### Resume and autonomous selection
 
-If `.void/program.md` exists with `status: executing`, read it and its linked plan/spec before choosing implementation work. The programme holds global context; the local checkpoint holds session residue, and `ResumeBundle` composes both with Git. On a continue/start/resume request without a named work unit, use the declared progress provider: recover the scoped unit if exactly one is started; if several are started, stop and surface the competing claims; otherwise select the first ready unit from the declared order and native blocker relations. Fetch the complete unit before running `void-implement`. The declared progress provider owns mutable execution state; the program and checkpoint never store a current or next unit. If the provider or a required capability is unavailable, do not infer remote progress; stop the action that needs it. If no progress provider is declared, require a specific unit instead of selecting one. A specific user request overrides selection; human holds, protected-path changes and deployment promotion remain human; an explicitly enabled autopilot may merge an admissible exact head into its integration branch. The file's `autopilot` block carries consent to autonomous execution and is never inferred: `enabled: false`, an absent block, or an unreadable one forbids autonomous selection entirely.
+Autonomous selection requires an explicit `.void/config.json` `autopilot` declaration with `schemaVersion: 3` and boolean `enabled`. `enabled: false`, an absent block, an older version, invalid or unreadable config refuses dependent autonomous actions. Historical programmes and checkpoint intentions grant no authority; never migrate consent automatically. On continue/start/resume, read the complete checkpoint and the approved plan linked by the native milestone located through `progress.provider/scope/states`. The scope is an opaque native project-and-milestone locator. Verify actual ticket membership, full criteria, blockers and human holds before selection. Reconcile all engaged tickets, PRs, Git and native workers; do not duplicate uncertain workers or stop independent authorized work merely because several tickets are engaged. Refresh affected observations and use the mutable planned list as intent within the authorized scope, preserving human priorities and assignments. The declared progress provider owns mutable execution state. If provider, scope or plan is unavailable, do not infer remote progress; stop only dependent selection. A specific user request governs its named unit. Human holds, protected paths and deployment promotion remain human. Fetch the complete unit before running `void-implement`. `ResumeBundle` composes checkpoint and Git offline; references and intentions are not authorization or fresh proof.
 
 An authorized merge includes routine local synchronization by the coordinator without asking for confirmation again. Verify the branch, remote, and verified merged commit, then fetch and advance the clean local target branch with `git merge --ff-only` to that commit. Stop on local changes, divergence, or an unexpected remote tip; preserve the work. This does not authorize another remote merge, deployment, history rewrite, or changes to shared Git state by commit-only workers. Runtime sandbox and approval controls still apply; never bypass them.
 
@@ -36,6 +36,46 @@ Run `void-machine doctor` to verify the install.
 <!-- void-machine:end -->
 
 <!-- Your project-specific guidance goes below. -->
+
+This is the void-starter repo. `CLAUDE.md` imports this file; Codex reads it directly. Keep shared guidance here, never in a second copy.
+
+Read these files in order before writing code:
+
+1. `docs/decisions-log/` -- non-obvious choices, alternatives rejected, do not re-litigate (one immutable record per decision; `docs/DECISIONS.md` is the frozen snapshot that the numbered "ADR NN" references point to)
+2. `docs/PATTERNS.md` -- KISS / DRY / SoC + file naming + service layout
+3. `docs/ARCHITECTURE.md` -- package boundaries + dependency direction
+
+For specific tasks:
+
+- Touching auth: read `docs/AUTH.md` + the canonical service `packages/auth/`
+- Touching cache: read `docs/CACHING.md`
+- Touching security: read `docs/SECURITY.md`
+- Adding a module: read `docs/MODULES.md` + `_modules/README.md`
+- Writing a component: read `apps/web/src/components/_examples/`
+- Writing a service: read `packages/auth/` (canonical example)
+- Writing or changing agent instructions (`AGENTS.md`, `CLAUDE.md`, skills) or the product foundation docs: read `docs/AGENT-INSTRUCTIONS.md`
+
+## Hard rules
+
+- Match file naming exactly (`Name.tsx`, `Name.helper.ts`, `Name.test.ts`, etc.)
+- Service layer never touches DB directly -- always through repository
+- Component layer never touches DB -- always through service
+- Helpers are pure: no I/O, no side effects
+- Use `@repo/core/logger`, never `console.log` in committed code
+- Use `@repo/core/env`, never `process.env` directly in business code
+- Use typed errors from `@repo/core/errors`, never throw strings
+- Use `defineAction` or `defineFormAction` from `@repo/auth` for all Server Actions
+- Server Actions live in `apps/<app>/src/actions/`, never in packages
+- No em dashes anywhere; no emojis in code/docs/commits
+- Read official documentation of any third-party tool before writing its config
+
+## Meta-rules
+
+- Any new convention must be added to the matching `docs/*.md` in the same commit
+- Any non-obvious decision (where a credible alternative exists) must be recorded as a new file under `docs/decisions-log/` via `void-machine decisions new`; never edit `docs/DECISIONS.md` or an existing record (supersede it instead)
+- Removed concepts must be removed from the docs at the same time
+- Unit tests run through `bun run test` from the root (Turborepo fans out to each workspace's own vitest config); `bunx vitest run` only works from inside a package, never from the root, where it would collect the Playwright specs and the jsdom suites with no environment
+- E2E tests run through `bun run test:e2e` from `apps/web`; do not skip TDD when adding business logic
 
 <!-- BEGIN:turborepo-agent-rules -->
 
