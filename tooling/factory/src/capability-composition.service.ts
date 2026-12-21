@@ -406,10 +406,7 @@ function createAccessModeModule(manifest: BuildManifest): GeneratedFile {
  * the value is code so the restriction cannot be lifted without a redeploy.
  */
 export type AccessMode =
-  | 'public_verified'
-  | 'invite_only'
-  | 'public_signup_gated_activation'
-  | 'none';
+  'public_verified' | 'invite_only' | 'public_signup_gated_activation' | 'none';
 
 export const ACCESS_MODE: AccessMode = '${manifest.auth.access_mode}';
 

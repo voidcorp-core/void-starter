@@ -13,14 +13,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clerk/nextjs": "^7.9.25",
+    "@clerk/nextjs": "^7.15.0",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.12",
     "@repo/config": "workspace:*",
-    "next": "^16.4.5",
-    "typescript": "^7.0.2",
+    "next": "^16.5.3",
+    "typescript": "^7.1.2",
     "vitest": "^4.1.12"
   },
   "peerDependencies": {
