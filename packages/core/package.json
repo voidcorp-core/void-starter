@@ -28,7 +28,7 @@
     "@types/node": "^24.19.2",
     "@vitest/coverage-v8": "^4.1.12",
     "@repo/config": "workspace:*",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^4.1.12"
   }
 }

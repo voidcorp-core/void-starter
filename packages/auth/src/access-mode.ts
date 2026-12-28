@@ -23,10 +23,7 @@
  *   - `none` -- no auth provider selected, so no account exists at all.
  */
 export type AccessMode =
-  | 'public_verified'
-  | 'invite_only'
-  | 'public_signup_gated_activation'
-  | 'none';
+  'public_verified' | 'invite_only' | 'public_signup_gated_activation' | 'none';
 
 export const ACCESS_MODE: AccessMode = 'public_verified';
 
